@@ -41,7 +41,10 @@ $$;
 create or replace function private.is_org_admin(org_id uuid) returns boolean language sql stable security definer set search_path='' as $$
  select exists(select 1 from public.organization_members m where m.organization_id=org_id and m.user_id=(select auth.uid()) and m.role in ('owner','admin'));
 $$;
-alter table public.organizations enable row level security;\nalter table public.organization_members enable row level security;\nalter table public.projects enable row level security;\ncreate policy "authenticated users can create organizations" on public.organizations for insert to authenticated with check(created_by=(select auth.uid()));
+alter table public.organizations enable row level security;
+alter table public.organization_members enable row level security;
+alter table public.projects enable row level security;
+create policy "authenticated users can create organizations" on public.organizations for insert to authenticated with check(created_by=(select auth.uid()));
 create policy "org members can view organizations" on public.organizations for select to authenticated using((select private.is_org_member(id)));
 create policy "org admins can update organizations" on public.organizations for update to authenticated using((select private.is_org_admin(id))) with check((select private.is_org_admin(id)));
 create policy "members can view memberships" on public.organization_members for select to authenticated using((select private.is_org_member(organization_id)));
