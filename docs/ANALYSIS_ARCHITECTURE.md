@@ -11,7 +11,7 @@ Analysis is configured per project, not globally. A project can remain display-o
 - **correlation:** Pearson correlation for channels with aligned timestamps.
 - **reporting:** sample count, channels, time window and descriptive statistics.
 
-The authenticated `analysis-runner` Supabase Edge Function checks the caller's user session, reads the queued job through the caller's RLS-scoped client, verifies that analysis is enabled for the project, then processes up to 5,000 readings using a server-only privileged client. Results are written to `analysis_results`; job state and errors are recorded in `analysis_jobs`.
+The authenticated `analysis-runner` Supabase Edge Function checks the caller's user session, reads the queued job through the caller's RLS-scoped client, verifies that analysis is enabled for the project and that the selected device belongs to the same tenant and project, then processes up to 5,000 readings using a server-only privileged client. Results are written to `analysis_results`; job state and errors are recorded in `analysis_jobs`.
 
 ## Execution and limitations
 
