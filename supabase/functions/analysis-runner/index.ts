@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
     for (const row of rows) {
       const t = new Date(row.recorded_at).getTime();
       for (const key of ["temperature", "humidity", "pressure", "battery_voltage", "signal_strength"]) if (numeric(row[key])) (channels[key] ||= []).push({ t, v: Number(row[key]) });
-      if (row.metrics && typeof row.metrics === "object" && !Array.isArray(row.metrics)) for (const [key, value] of Object.entries(row.metrics)) if (numeric(value) && /^[a-zA-Z][a-zA-Z0-9_]{0,39}$/.test(key)) (channels[key] ||= []).push({ t, v: Number(value) });
+      if (row.metrics && typeof row.metrics === "object" && !Array.isArray(row.metrics)) for (const [key, value] of Object.entries(row.metrics)) if (!["temperature", "humidity", "pressure", "battery_voltage", "signal_strength"].includes(key) && numeric(value) && /^[a-zA-Z][a-zA-Z0-9_]{0,39}$/.test(key)) (channels[key] ||= []).push({ t, v: Number(value) });
     }
     const names = Object.keys(channels), stats = Object.fromEntries(names.map(name => [name, summarize(channels[name].map(p => p.v))]));
     const allowedModules = new Set(["trend", "stability", "anomaly", "rolling-average", "correlation", "reporting"]);
