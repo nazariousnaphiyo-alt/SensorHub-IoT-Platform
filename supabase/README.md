@@ -10,6 +10,7 @@ Apply the SQL files in timestamp order. The files reflect the migration history 
 6. 20261227194735_allow_customer_workspace_identity_after_access_expiry.sql
 7. 20261227195129_harden_device_ingestion_and_store_custom_metrics.sql
 8. 20261227195208_move_privileged_rpcs_to_private_schema.sql
+9. 20261227195700_extend_customer_access_from_existing_expiry.sql
 
 The platform administrator seed references the initial Auth user created for the live project. For a fresh Supabase project, replace that user UUID with the intended administrator's Auth user UUID before applying the platform-admin migration. Do not seed a guessed UUID.
 
