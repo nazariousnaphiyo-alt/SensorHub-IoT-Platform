@@ -69,6 +69,8 @@ Deno.serve(async (req) => {
   if (jobError || !job) return response({ error: "Analysis job not found or access denied." }, 404);
   if (job.requested_by !== authData.user.id) return response({ error: "Only the user who requested this job can run it." }, 403);
   if (!job.device_id) return response({ error: "Select a device before running analysis." }, 400);
+  const { data: device, error: deviceError } = await userClient.from("devices").select("id,organization_id,project_id").eq("id", job.device_id).single();
+  if (deviceError || !device || device.organization_id !== job.organization_id || device.project_id !== job.project_id) return response({ error: "Device does not belong to this workspace and project." }, 403);
   const { data: project, error: projectError } = await userClient.from("projects").select("analysis_enabled,analysis_config").eq("id", job.project_id).single();
   if (projectError || !project?.analysis_enabled) return response({ error: "Analysis is not enabled for this project." }, 403);
   if (job.status !== "queued") return response({ error: "This job is not queued.", status: job.status }, 409);
@@ -89,7 +91,9 @@ Deno.serve(async (req) => {
       if (row.metrics && typeof row.metrics === "object" && !Array.isArray(row.metrics)) for (const [key, value] of Object.entries(row.metrics)) if (numeric(value) && /^[a-zA-Z][a-zA-Z0-9_]{0,39}$/.test(key)) (channels[key] ||= []).push({ t, v: Number(value) });
     }
     const names = Object.keys(channels), stats = Object.fromEntries(names.map(name => [name, summarize(channels[name].map(p => p.v))]));
-    const requested = Array.isArray(job.modules) && job.modules.length ? job.modules : ["trend", "stability", "anomaly", "rolling-average"];
+    const allowedModules = new Set(["trend", "stability", "anomaly", "rolling-average", "correlation", "reporting"]);
+    const requested = Array.isArray(job.modules) && job.modules.length ? job.modules.filter((module: string) => allowedModules.has(module)) : ["trend", "stability", "anomaly", "rolling-average"];
+    if (!requested.length) throw new Error("The analysis job does not contain any supported modules.");
     const output: Record<string, unknown> = {};
     for (const module of requested) {
       if (module === "stability") output[module] = Object.fromEntries(names.map(name => { const st = stats[name] as ReturnType<typeof summarize>; return [name, { ...st, coefficient_of_variation_percent: st.mean ? Number(st.standard_deviation) / Math.abs(Number(st.mean)) * 100 : null }]; }));
