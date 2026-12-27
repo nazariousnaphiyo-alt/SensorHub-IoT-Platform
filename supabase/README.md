@@ -14,6 +14,7 @@ Apply the SQL files in timestamp order. These versions match the migrations curr
 10. 20261227200703_complete_workspace_management_and_policy_cleanup.sql
 11. 20261227200919_scope_workspace_member_rpc_permissions.sql
 12. 20261227201227_add_per_device_ingestion_rate_limit.sql
+13. 20261227201720_enforce_analysis_job_device_tenant_scope.sql
 
 The platform administrator seed references the initial Auth user created for the live project. For a fresh Supabase project, replace that user UUID with the intended administrator's Auth user UUID before applying the platform-admin migration. Do not seed a guessed UUID.
 
