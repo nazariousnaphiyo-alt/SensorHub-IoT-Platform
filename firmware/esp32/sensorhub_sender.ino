@@ -22,9 +22,16 @@ void sendSensorHub(float temperature, float humidity) {
   http.addHeader("Content-Type", "application/json");
   http.addHeader("apikey", SUPABASE_PUBLISHABLE_KEY);
   http.addHeader("Authorization", String("Bearer ") + SUPABASE_PUBLISHABLE_KEY);
-  String body = "{\\"p_device_key\\":\\""+String(DEVICE_KEY)+"\\",\\"p_temperature\\":"+String(temperature,2)+",\\"p_humidity\\":"+String(humidity,2)+",\\"p_payload\\":{}}";
-  http.POST(body);
+  String body = "{\"p_device_key\":\"";
+  body += DEVICE_KEY;
+  body += "\",\"p_temperature\":";
+  body += String(temperature, 2);
+  body += ",\"p_humidity\":";
+  body += String(humidity, 2);
+  body += ",\"p_payload\":{}}";
+  int status = http.POST(body);
+  Serial.printf("SensorHub HTTP status: %d\\n", status);
   http.end();
 }
-// Call connectSensorHubWifi() from setup().
+// Call connectSensorHubWifi() from setup() after Serial.begin().
 // Call sendSensorHub(tempC, relativeHumidity) in loop() after sensor readings.
