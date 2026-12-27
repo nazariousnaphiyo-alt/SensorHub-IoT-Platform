@@ -52,7 +52,9 @@ Deno.serve(async (req) => {
     return keys ? JSON.parse(keys).default : "";
   })();
   const secretKeys = Deno.env.get("SUPABASE_SECRET_KEYS");
-  const serviceKey = secretKeys ? JSON.parse(secretKeys).default : Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  // Prefer the legacy JWT service-role key for supabase-js compatibility.
+  // New non-JWT secret keys should be consumed through @supabase/server.
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || (secretKeys ? JSON.parse(secretKeys).default : "");
   if (!supabaseUrl || !anonKey || !serviceKey) return response({ error: "Server authentication configuration is incomplete." }, 500);
 
   const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: "Bearer " + token } }, auth: { persistSession: false, autoRefreshToken: false } });
