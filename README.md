@@ -56,6 +56,10 @@ The Edge Function `analysis-runner` validates the signed-in requester and projec
 
 Analysis is advisory. It is not a validated clinical alarm, medical-device control or substitute for local safety logic.
 
+## Device trial protocol
+
+Use the [device trial checklist](docs/DEVICE_TRIAL_CHECKLIST.md) to verify ESP32/ESP8266, Arduino serial gateway, Raspberry Pi, key rotation, device pause/resume, tenant isolation and analysis using non-clinical bench data.
+
 ## Before external or commercial deployment
 
 - Enable Supabase leaked-password protection in Auth security settings.
